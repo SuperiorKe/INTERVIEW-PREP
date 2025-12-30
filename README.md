@@ -1,36 +1,75 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# DevInterview.ai
 
-## Getting Started
+AI-powered behavioral interview coach built specifically for self-taught developers.
 
-First, run the development server:
+## What It Does
 
+Generates personalized behavioral interview questions based on your background (experience level, tech stack, target role) and provides real-time AI feedback on your answers using Google's Gemini API.
+
+## Built For
+
+Self-taught developers with 1-3 years of freelance/side project experience who are preparing for their first full-time tech role.
+
+## Tech Stack
+
+- **Frontend**: Next.js 14 (App Router), React, Tailwind CSS
+- **AI**: Google Gemini API
+- **Storage**: Browser localStorage (no auth required)
+- **Hosting**: Vercel
+
+## Current Status
+
+🚧 **MVP Complete** (Dec 28, 2025)
+
+Core features working:
+- Background intake form
+- AI question generation (3 personalized behavioral questions)
+- Answer submission with character limit
+- AI-powered feedback (what worked, what to improve, reframed examples)
+- Summary page with key takeaways
+
+## Roadmap
+
+- [x] Core interview flow
+- [ ] Deploy to production (Dec 29)
+- [ ] Soft launch (Dec 30)
+- [ ] User feedback iteration (Jan 1-20)
+- [ ] Public demo reveal (Jan 20)
+- [ ] Gemini Hackathon submission (Feb 10)
+
+## Local Development
 ```bash
+# Clone the repo
+git clone https://github.com/yourusername/interview-coach.git
+
+# Install dependencies
+npm install
+
+# Add your Gemini API key to .env.local
+GEMINI_API_KEY=your_api_key_here
+
+# Run dev server
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Why This Exists
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+I'm a self-taught developer who experienced firsthand how brutal behavioral interviews can be without formal CS training or bootcamp networks. Existing tools (LeetCode, Pramp) focus on technical interviews but don't address the unique challenges self-taught devs face with behavioral questions—impostor syndrome, lack of "professional" experience, anxiety about gaps in credentials.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+This tool helps self-taught developers practice behavioral interviews in a low-stakes environment with personalized, constructive feedback.
 
-## Learn More
+## Contributing
 
-To learn more about Next.js, take a look at the following resources:
+Not accepting contributions yet (MVP phase). After soft launch, I'll open issues for feature requests.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## License
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+MIT
 
-## Deploy on Vercel
+## Contact
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Built by [Kenn Macharia](https://x.com/yourhandle) - Self-taught developer based in Thika, Kenya
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+---
+
+**Building in public. Follow the journey.**
