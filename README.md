@@ -68,7 +68,7 @@ MIT
 
 ## Contact
 
-Built by [Kenn Macharia](https://x.com/yourhandle) - Self-taught developer based in Thika, Kenya
+Built by [Kenn Macharia](https://x.com/Superior_Kenn) - Self-taught developer based in Thika, Kenya
 
 ---
 
