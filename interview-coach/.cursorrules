@@ -1,0 +1,8 @@
+   You are building an AI-powered behavioral interview coach for self-taught developers.
+   
+   - Follow the spec in SPEC.md exactly
+   - Use Next.js 14 App Router, TypeScript, Tailwind CSS
+   - Store all data in localStorage (no database)
+   - Keep code simple and functional over clever
+   - If a feature isn't in SPEC.md, don't build it
+   - When stuck, suggest the simplest solution that works

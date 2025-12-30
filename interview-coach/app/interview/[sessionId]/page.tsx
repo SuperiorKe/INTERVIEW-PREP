@@ -1,0 +1,525 @@
+"use client";
+
+import { useState, useEffect, ChangeEvent, FormEvent } from "react";
+import { useParams, useRouter } from "next/navigation";
+
+// Type definitions matching SPEC.md
+interface Background {
+  experienceYears: string;
+  techStack: string[];
+  targetRole: string;
+  biggestFear: string;
+}
+
+interface Question {
+  id: number;
+  text: string;
+  userAnswer: string;
+  feedback: {
+    whatWorked: string[];
+    whatToImprove: string[];
+    reframedExample?: string;
+  } | null;
+  answeredAt?: number;
+}
+
+interface InterviewSession {
+  sessionId: string;
+  createdAt: number;
+  background: Background;
+  questions: Question[];
+  currentQuestionIndex: number;
+  completedAt?: number;
+}
+
+export default function InterviewSession() {
+  const params = useParams();
+  const router = useRouter();
+  const sessionId = params.sessionId as string;
+
+  // State management
+  const [session, setSession] = useState<InterviewSession | null>(null);
+  const [currentAnswer, setCurrentAnswer] = useState("");
+  const [isLoadingQuestions, setIsLoadingQuestions] = useState(true);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [showFeedback, setShowFeedback] = useState(false);
+
+  const maxAnswerLength = 500;
+
+  // Load session and generate questions if needed
+  useEffect(() => {
+    async function loadSession() {
+      try {
+        // Load session from localStorage
+        const sessionKey = `interview_session_${sessionId}`;
+        const storedSession = localStorage.getItem(sessionKey);
+
+        if (!storedSession) {
+          setError("Session not found. Please start a new interview.");
+          setIsLoadingQuestions(false);
+          return;
+        }
+
+        const parsedSession: InterviewSession = JSON.parse(storedSession);
+        setSession(parsedSession);
+
+        // If questions don't exist yet, generate them
+        if (!parsedSession.questions || parsedSession.questions.length === 0) {
+          await generateQuestions(parsedSession);
+        } else {
+          // Load existing answer if user is revisiting this question
+          const currentQuestion =
+            parsedSession.questions[parsedSession.currentQuestionIndex];
+          if (currentQuestion && currentQuestion.userAnswer) {
+            setCurrentAnswer(currentQuestion.userAnswer);
+            // If question was already answered, show feedback placeholder
+            if (currentQuestion.answeredAt) {
+              setShowFeedback(true);
+            }
+          }
+          setIsLoadingQuestions(false);
+        }
+      } catch (err) {
+        console.error("Error loading session:", err);
+        setError("Failed to load interview session. Please try again.");
+        setIsLoadingQuestions(false);
+      }
+    }
+
+    loadSession();
+  }, [sessionId]);
+
+  // Generate questions using Gemini API
+  async function generateQuestions(sessionData: InterviewSession) {
+    try {
+      setIsLoadingQuestions(true);
+      setError(null);
+
+      const response = await fetch("/api/generate-questions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          background: sessionData.background,
+        }),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || "Failed to generate questions");
+      }
+
+      const data = await response.json();
+
+      // Format questions to match our data structure
+      const formattedQuestions: Question[] = data.questions.map(
+        (q: { id: number; text: string }) => ({
+          id: q.id,
+          text: q.text,
+          userAnswer: "",
+          feedback: null,
+        })
+      );
+
+      // Update session with questions
+      const updatedSession = {
+        ...sessionData,
+        questions: formattedQuestions,
+      };
+
+      // Save to localStorage
+      const sessionKey = `interview_session_${sessionId}`;
+      localStorage.setItem(sessionKey, JSON.stringify(updatedSession));
+
+      setSession(updatedSession);
+      setIsLoadingQuestions(false);
+    } catch (err) {
+      console.error("Error generating questions:", err);
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Failed to generate questions. Please try again."
+      );
+      setIsLoadingQuestions(false);
+    }
+  }
+
+  // Handle answer submission
+  async function handleSubmitAnswer(e: FormEvent) {
+    e.preventDefault();
+
+    if (!session || !currentAnswer.trim()) return;
+
+    try {
+      setIsSubmitting(true);
+      setError(null);
+
+      const currentQuestion = session.questions[session.currentQuestionIndex];
+
+      // Call Gemini API to analyze the answer
+      const response = await fetch("/api/analyze-answer", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          question: currentQuestion.text,
+          answer: currentAnswer,
+          background: {
+            experienceYears: session.background.experienceYears,
+            techStack: session.background.techStack,
+          },
+        }),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || "Failed to analyze answer");
+      }
+
+      const data = await response.json();
+
+      // Update question with user's answer and AI feedback
+      const updatedQuestions = [...session.questions];
+      updatedQuestions[session.currentQuestionIndex] = {
+        ...currentQuestion,
+        userAnswer: currentAnswer,
+        feedback: data.feedback,
+        answeredAt: Date.now(),
+      };
+
+      // Update session
+      const updatedSession = {
+        ...session,
+        questions: updatedQuestions,
+      };
+
+      // Save to localStorage
+      const sessionKey = `interview_session_${sessionId}`;
+      localStorage.setItem(sessionKey, JSON.stringify(updatedSession));
+
+      setSession(updatedSession);
+      setIsSubmitting(false);
+      setShowFeedback(true);
+    } catch (err) {
+      console.error("Error submitting answer:", err);
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Failed to submit answer. Please try again."
+      );
+      setIsSubmitting(false);
+    }
+  }
+
+  // Navigate to next question
+  function handleNextQuestion() {
+    if (!session) return;
+
+    const nextIndex = session.currentQuestionIndex + 1;
+
+    // Update currentQuestionIndex in session
+    const updatedSession = {
+      ...session,
+      currentQuestionIndex: nextIndex,
+    };
+
+    // Save to localStorage
+    const sessionKey = `interview_session_${sessionId}`;
+    localStorage.setItem(sessionKey, JSON.stringify(updatedSession));
+
+    // Reset state for next question
+    setCurrentAnswer("");
+    setShowFeedback(false);
+    setSession(updatedSession);
+
+    // Load existing answer if this question was already answered
+    if (
+      updatedSession.questions[nextIndex] &&
+      updatedSession.questions[nextIndex].userAnswer
+    ) {
+      setCurrentAnswer(updatedSession.questions[nextIndex].userAnswer);
+      setShowFeedback(true);
+    }
+  }
+
+  // Navigate to summary
+  function handleViewSummary() {
+    router.push(`/interview/${sessionId}/summary`);
+  }
+
+  // Loading state
+  if (isLoadingQuestions) {
+    return (
+      <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-black font-sans">
+        <div className="absolute inset-0 bg-gradient-to-b from-[#0a0a0a] via-black to-black" />
+        <div className="relative z-10 text-center">
+          <div className="mb-6 flex justify-center">
+            <svg
+              className="h-12 w-12 animate-spin text-[#0071e3]"
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+            >
+              <circle
+                className="opacity-25"
+                cx="12"
+                cy="12"
+                r="10"
+                stroke="currentColor"
+                strokeWidth="4"
+              ></circle>
+              <path
+                className="opacity-75"
+                fill="currentColor"
+                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+              ></path>
+            </svg>
+          </div>
+          <h2 className="text-2xl font-semibold text-[#f5f5f7]">
+            Generating Your Questions...
+          </h2>
+          <p className="mt-3 text-lg text-[#86868b]">
+            Creating personalized questions based on your background
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  // Error state
+  if (error || !session) {
+    return (
+      <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-black font-sans">
+        <div className="absolute inset-0 bg-gradient-to-b from-[#0a0a0a] via-black to-black" />
+        <div className="relative z-10 max-w-md px-6 text-center">
+          <h2 className="mb-4 text-2xl font-semibold text-[#f5f5f7]">
+            Something Went Wrong
+          </h2>
+          <p className="mb-8 text-lg text-[#86868b]">
+            {error || "Failed to load interview session."}
+          </p>
+          <button
+            onClick={() => router.push("/interview/new")}
+            className="rounded-full bg-[#0071e3] px-8 py-4 text-lg font-medium text-white transition-all duration-200 hover:scale-105 hover:shadow-[0_0_40px_rgba(0,113,227,0.4)]"
+          >
+            Start New Interview
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  const currentQuestion = session.questions[session.currentQuestionIndex];
+  const isLastQuestion = session.currentQuestionIndex === session.questions.length - 1;
+  const questionNumber = session.currentQuestionIndex + 1;
+  const totalQuestions = session.questions.length;
+
+  return (
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-black font-sans">
+      <div className="absolute inset-0 bg-gradient-to-b from-[#0a0a0a] via-black to-black" />
+
+      <main className="relative z-10 w-full max-w-3xl px-6 py-12 sm:px-8">
+        {/* Progress indicator */}
+        <div className="mb-8 text-center">
+          <p className="text-lg font-medium text-[#86868b]">
+            Question {questionNumber} of {totalQuestions}
+          </p>
+        </div>
+
+        {!showFeedback ? (
+          /* Question and Answer Form */
+          <div className="rounded-2xl border border-[#424245] bg-[#1d1d1f] p-8 sm:p-10">
+            {/* Question text */}
+            <div className="mb-8">
+              <h2 className="text-2xl font-semibold leading-relaxed text-[#f5f5f7] sm:text-3xl sm:leading-relaxed">
+                {currentQuestion.text}
+              </h2>
+            </div>
+
+            {/* Answer form */}
+            <form onSubmit={handleSubmitAnswer}>
+              <div className="mb-6">
+                <label
+                  htmlFor="answer"
+                  className="mb-3 block text-lg font-medium text-[#f5f5f7]"
+                >
+                  Your Answer:
+                </label>
+                <textarea
+                  id="answer"
+                  value={currentAnswer}
+                  onChange={(e: ChangeEvent<HTMLTextAreaElement>) =>
+                    setCurrentAnswer(e.target.value.slice(0, maxAnswerLength))
+                  }
+                  placeholder="Type your answer here using the STAR method (Situation, Task, Action, Result)..."
+                  rows={8}
+                  maxLength={maxAnswerLength}
+                  className="w-full resize-none rounded-xl border border-[#424245] bg-[#0a0a0a] px-4 py-4 text-base text-[#f5f5f7] placeholder-[#86868b] transition-colors focus:border-[#0071e3] focus:outline-none focus:ring-2 focus:ring-[#0071e3]/50"
+                  disabled={isSubmitting}
+                  required
+                />
+                <p
+                  className={`mt-2 text-right text-sm transition-colors ${
+                    currentAnswer.length >= 480
+                      ? "text-red-400 font-medium"
+                      : "text-[#86868b]"
+                  }`}
+                >
+                  {currentAnswer.length} / {maxAnswerLength} characters
+                </p>
+              </div>
+
+              {/* Submit button */}
+              <button
+                type="submit"
+                disabled={!currentAnswer.trim() || isSubmitting}
+                className="w-full rounded-full bg-[#0071e3] px-8 py-4 text-lg font-medium text-white transition-all duration-200 hover:scale-[1.02] hover:shadow-[0_0_40px_rgba(0,113,227,0.4)] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:scale-100 disabled:hover:shadow-none"
+              >
+                {isSubmitting ? (
+                  <span className="flex items-center justify-center gap-3">
+                    <svg
+                      className="h-5 w-5 animate-spin"
+                      xmlns="http://www.w3.org/2000/svg"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                    >
+                      <circle
+                        className="opacity-25"
+                        cx="12"
+                        cy="12"
+                        r="10"
+                        stroke="currentColor"
+                        strokeWidth="4"
+                      ></circle>
+                      <path
+                        className="opacity-75"
+                        fill="currentColor"
+                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                      ></path>
+                    </svg>
+                    Submitting Answer...
+                  </span>
+                ) : (
+                  "Submit Answer"
+                )}
+              </button>
+            </form>
+          </div>
+        ) : (
+          /* Feedback Placeholder */
+          <div className="rounded-2xl border border-[#424245] bg-[#1d1d1f] p-8 sm:p-10">
+            {/* Question reference */}
+            <div className="mb-6">
+              <p className="text-sm font-medium text-[#86868b]">
+                Question {questionNumber}
+              </p>
+              <h3 className="mt-2 text-xl font-semibold text-[#f5f5f7]">
+                {currentQuestion.text}
+              </h3>
+            </div>
+
+            {/* Your answer */}
+            <div className="mb-8 rounded-xl bg-[#0a0a0a] p-6">
+              <p className="mb-2 text-sm font-medium text-[#86868b]">
+                Your Answer:
+              </p>
+              <p className="text-base leading-relaxed text-[#f5f5f7]">
+                {currentAnswer}
+              </p>
+            </div>
+
+            {/* AI Feedback */}
+            {currentQuestion.feedback ? (
+              <div className="mb-8 space-y-6">
+                {/* What Worked Well */}
+                <div className="rounded-xl bg-[#0a0a0a] p-6">
+                  <div className="mb-4 flex items-center gap-2">
+                    <span className="text-2xl">✅</span>
+                    <h4 className="text-lg font-semibold text-[#f5f5f7]">
+                      What Worked Well
+                    </h4>
+                  </div>
+                  <ul className="space-y-2">
+                    {currentQuestion.feedback.whatWorked.map((point, index) => (
+                      <li
+                        key={index}
+                        className="flex gap-3 text-base leading-relaxed text-[#f5f5f7]"
+                      >
+                        <span className="mt-1 text-[#86868b]">•</span>
+                        <span>{point}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                {/* What to Improve */}
+                <div className="rounded-xl bg-[#0a0a0a] p-6">
+                  <div className="mb-4 flex items-center gap-2">
+                    <span className="text-2xl">💡</span>
+                    <h4 className="text-lg font-semibold text-[#f5f5f7]">
+                      What to Improve
+                    </h4>
+                  </div>
+                  <ul className="space-y-2">
+                    {currentQuestion.feedback.whatToImprove.map((point, index) => (
+                      <li
+                        key={index}
+                        className="flex gap-3 text-base leading-relaxed text-[#f5f5f7]"
+                      >
+                        <span className="mt-1 text-[#86868b]">•</span>
+                        <span>{point}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                {/* Reframed Example (if provided) */}
+                {currentQuestion.feedback.reframedExample && (
+                  <div className="rounded-xl border border-[#0071e3] bg-[#0a0a0a] p-6">
+                    <div className="mb-4 flex items-center gap-2">
+                      <span className="text-2xl">📝</span>
+                      <h4 className="text-lg font-semibold text-[#0071e3]">
+                        Stronger Version
+                      </h4>
+                    </div>
+                    <p className="text-base leading-relaxed text-[#f5f5f7]">
+                      {currentQuestion.feedback.reframedExample}
+                    </p>
+                  </div>
+                )}
+              </div>
+            ) : (
+              /* Loading feedback placeholder */
+              <div className="mb-8 rounded-xl border border-[#424245] bg-[#0a0a0a] p-6">
+                <p className="text-center text-lg text-[#86868b]">
+                  Analyzing your answer...
+                </p>
+              </div>
+            )}
+
+            {/* Navigation button */}
+            {isLastQuestion ? (
+              <button
+                onClick={handleViewSummary}
+                className="w-full rounded-full bg-[#0071e3] px-8 py-4 text-lg font-medium text-white transition-all duration-200 hover:scale-[1.02] hover:shadow-[0_0_40px_rgba(0,113,227,0.4)]"
+              >
+                View Summary
+              </button>
+            ) : (
+              <button
+                onClick={handleNextQuestion}
+                className="w-full rounded-full bg-[#0071e3] px-8 py-4 text-lg font-medium text-white transition-all duration-200 hover:scale-[1.02] hover:shadow-[0_0_40px_rgba(0,113,227,0.4)]"
+              >
+                Next Question
+              </button>
+            )}
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}
+
