@@ -154,7 +154,7 @@ export default function InterviewSummary() {
             You answered {session.questions.length} behavioral questions.
           </p>
           <p className="mt-2 text-lg text-[#86868b]">
-            Here's your feedback summary:
+            Here&apos;s your feedback summary:
           </p>
         </div>
 
@@ -237,8 +237,42 @@ export default function InterviewSummary() {
             <p>Tech Stack: {session.background.techStack.join(", ")}</p>
           </div>
         )}
+        {/* Feedback Section */}
+        <div className="mt-12 rounded-2xl border-2 border-[#0071e3] bg-gradient-to-r from-[#1d1d1f] to-[#0a0a0a] p-8 shadow-2xl">
+          <h3 className="mb-2 text-2xl font-bold text-[#f5f5f7]">
+            🙏 Quick favor?
+          </h3>
+          <p className="mb-6 text-[#86868b]">
+            I&apos;m building this in public and your feedback would mean everything. It takes 30 seconds:
+          </p>
+          
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <a 
+              href="https://forms.gle/Xfze3uiuJYDyoysLA" 
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center rounded-xl bg-[#0071e3] px-6 py-3 font-semibold text-white transition-colors hover:bg-[#0077ed]"
+            >
+              📝 Give Feedback (30 sec)
+            </a>
+            
+            <button 
+              onClick={() => {
+                const text = encodeURIComponent("Just tried this AI interview coach for self-taught devs. It actually gave me specific feedback (not generic fluff). Worth checking out:");
+                const url = encodeURIComponent("https://interview-prep-self-nu.vercel.app/");
+                window.open(`https://twitter.com/intent/tweet?text=${text}&url=${url}`, '_blank');
+              }}
+              className="inline-flex items-center justify-center rounded-xl border border-[#424245] bg-transparent px-6 py-3 font-semibold text-[#f5f5f7] transition-colors hover:bg-[#1d1d1f]"
+            >
+              🐦 Share on X
+            </button>
+          </div>
+          
+          <p className="mt-6 text-sm text-[#86868b]">
+            Built by a self-taught developer who bombed too many behavioral interviews. Making sure you don&apos;t. 💪
+          </p>
+        </div>
       </main>
     </div>
   );
 }
-
