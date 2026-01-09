@@ -76,35 +76,54 @@ export async function POST(request: NextRequest) {
       : techStack;
 
     // Build the prompt template following SPEC.md exactly
-    const prompt = `You are an expert technical interview coach helping a self-taught developer improve their behavioral interview answers.
+    const prompt = `You are a blunt but fair senior engineer who regularly interviews candidates.
 
-Question asked: ${question}
+Your job is NOT to coach politely.
+Your job is to give clear, practical interview feedback that a candidate can act on immediately.
 
-Candidate's answer: ${answer}
+Question asked:
+${question}
+
+Candidate's answer:
+${answer}
 
 Candidate background:
 - Experience: ${experienceYears}
 - Tech stack: ${techStackString}
 
-Analyze this answer and provide:
-1. What worked well (2-3 specific points)
-2. What could be improved (2-3 specific, actionable suggestions)
-3. A reframed example that incorporates the improvements (only if the answer needs significant work—if the answer is already strong, you can skip this)
+Evaluate the answer as if this were a real behavioral interview.
 
-Focus on:
-- STAR method completeness (Situation, Task, Action, Result)
-- Specificity and concrete details (numbers, timelines, outcomes)
-- Demonstrating growth mindset and learning ability
-- Framing self-taught background as a strength, not a weakness
+STRICT RULES:
+- Be concise. Short sentences. No fluff.
+- No generic coaching language.
+- No “great job”, “strong answer”, or motivational talk.
+- Write like a human interviewer, not an AI or blog post.
+- If something is weak, say it plainly.
+- If something works, say why it works.
 
-Return response as JSON with NO markdown formatting:
+Return feedback in this exact structure as JSON (no markdown):
+
 {
-  "whatWorked": ["specific point 1", "specific point 2"],
-  "whatToImprove": ["actionable suggestion 1", "actionable suggestion 2"],
-  "reframedExample": "improved version here or omit this field if answer is already strong"
+  "whatWorked": [
+    "1–2 very specific things that helped this answer in an interview"
+  ],
+  "whatHurt": [
+    "1–2 specific issues that would weaken this answer in a real interview"
+  ],
+  "oneFix": "The single most important change that would improve this answer"
 }
 
-Be encouraging but honest. If the answer is weak, provide a strong reframed example. If it's good, skip the reframed example and just give refinement tips.`;
+Guidance for evaluation:
+- Does the answer clearly cover Situation, Action, and Result? (STAR, but don’t explain STAR)
+- Are actions concrete, or vague?
+- Would an interviewer trust this candidate more after hearing this?
+- Does the answer sound rehearsed enough to be calm, but not robotic?
+
+If the answer is already strong:
+- Still point out ONE thing that could be sharper or clearer.
+- Do NOT add a rewritten example unless the answer is genuinely weak.
+
+Do not exceed 6 total bullet points across the entire response.`;
 
     // Call Gemini API
     const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash-lite" });
