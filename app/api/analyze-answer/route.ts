@@ -25,8 +25,8 @@ const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || "");
  * {
  *   feedback: {
  *     whatWorked: string[],
- *     whatToImprove: string[],
- *     reframedExample?: string
+ *     whatHurt: string[],
+ *     oneFix: string
  *   }
  * }
  */
@@ -137,8 +137,8 @@ Do not exceed 6 total bullet points across the entire response.`;
     // Parse the response - Gemini might wrap JSON in markdown code fences
     let feedbackData: {
       whatWorked: string[];
-      whatToImprove: string[];
-      reframedExample?: string;
+      whatHurt: string[];
+      oneFix: string;
     };
     
     try {
@@ -162,8 +162,8 @@ Do not exceed 6 total bullet points across the entire response.`;
         throw new Error("Invalid response structure: whatWorked must be an array");
       }
       
-      if (!feedbackData.whatToImprove || !Array.isArray(feedbackData.whatToImprove)) {
-        throw new Error("Invalid response structure: whatToImprove must be an array");
+      if (!feedbackData.whatHurt || !Array.isArray(feedbackData.whatHurt)) {
+        throw new Error("Invalid response structure: whatHurt must be an array");
       }
       
       // Validate array elements are strings
@@ -171,20 +171,17 @@ Do not exceed 6 total bullet points across the entire response.`;
         throw new Error("whatWorked array must contain only strings");
       }
       
-      if (!feedbackData.whatToImprove.every((item) => typeof item === "string")) {
-        throw new Error("whatToImprove array must contain only strings");
+      if (!feedbackData.whatHurt.every((item) => typeof item === "string")) {
+        throw new Error("whatHurt array must contain only strings");
       }
       
-      // Validate reframedExample is string or undefined
-      if (
-        feedbackData.reframedExample !== undefined &&
-        typeof feedbackData.reframedExample !== "string"
-      ) {
-        throw new Error("reframedExample must be a string if provided");
+      // Validate oneFix is a string
+      if (!feedbackData.oneFix || typeof feedbackData.oneFix !== "string") {
+        throw new Error("oneFix must be a non-empty string");
       }
       
       // Ensure we have at least some feedback
-      if (feedbackData.whatWorked.length === 0 && feedbackData.whatToImprove.length === 0) {
+      if (feedbackData.whatWorked.length === 0 && feedbackData.whatHurt.length === 0) {
         throw new Error("Response must contain at least one feedback point");
       }
     } catch (parseError) {

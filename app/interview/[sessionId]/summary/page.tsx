@@ -17,8 +17,8 @@ interface Question {
   userAnswer: string;
   feedback: {
     whatWorked: string[];
-    whatToImprove: string[];
-    reframedExample?: string;
+    whatHurt: string[];
+    oneFix: string;
   } | null;
   answeredAt?: number;
 }
@@ -87,12 +87,14 @@ export default function InterviewSummary() {
       return "No feedback available";
     }
 
-    // Use the first improvement point as the key takeaway
-    if (
-      question.feedback.whatToImprove &&
-      question.feedback.whatToImprove.length > 0
-    ) {
-      return question.feedback.whatToImprove[0];
+    // Use the oneFix as the key takeaway
+    if (question.feedback.oneFix) {
+      return question.feedback.oneFix;
+    }
+
+    // Fallback to first "what hurt" point if no oneFix
+    if (question.feedback.whatHurt && question.feedback.whatHurt.length > 0) {
+      return question.feedback.whatHurt[0];
     }
 
     // Fallback to first "what worked" point if no improvements
