@@ -25,8 +25,8 @@ const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || "");
  * {
  *   feedback: {
  *     whatWorked: string[],
- *     whatHurt: string[],
- *     oneFix: string
+ *     whatToImprove: string[],
+ *     reframedExample?: string
  *   }
  * }
  */
@@ -75,55 +75,48 @@ export async function POST(request: NextRequest) {
       ? techStack.join(", ")
       : techStack;
 
-    // Build the prompt template following SPEC.md exactly
-    const prompt = `You are a blunt but fair senior engineer who regularly interviews candidates.
+    // Build the prompt template - conversational senior engineer style
+    const prompt = `You are a senior engineer giving quick feedback to a friend. Keep it short and conversational.
 
-Your job is NOT to coach politely.
-Your job is to give clear, practical interview feedback that a candidate can act on immediately.
+Question: ${question}
+Answer: ${answer}
 
-Question asked:
-${question}
-
-Candidate's answer:
-${answer}
-
-Candidate background:
+Background:
 - Experience: ${experienceYears}
 - Tech stack: ${techStackString}
 
-Evaluate the answer as if this were a real behavioral interview.
+CRITICAL RULES:
+- Talk like you're texting a friend, not writing a performance review
+- Use "you", never "the candidate"
+- Each bullet: 8–12 words max
+- Reframed example: 70–90 words max
+- If the answer is already strong (clear STAR + specifics), skip reframed example
 
-STRICT RULES:
-- Be concise. Short sentences. No fluff.
-- No generic coaching language.
-- No “great job”, “strong answer”, or motivational talk.
-- Write like a human interviewer, not an AI or blog post.
-- If something is weak, say it plainly.
-- If something works, say why it works.
-
-Return feedback in this exact structure as JSON (no markdown):
+Return JSON only. No markdown. No commentary.
 
 {
-  "whatWorked": [
-    "1–2 very specific things that helped this answer in an interview"
-  ],
-  "whatHurt": [
-    "1–2 specific issues that would weaken this answer in a real interview"
-  ],
-  "oneFix": "The single most important change that would improve this answer"
+  "whatWorked": ["point 1", "point 2"],
+  "whatToImprove": ["suggestion 1", "suggestion 2"],
+  "reframedExample": "optional improved version"
 }
 
-Guidance for evaluation:
-- Does the answer clearly cover Situation, Action, and Result? (STAR, but don’t explain STAR)
-- Are actions concrete, or vague?
-- Would an interviewer trust this candidate more after hearing this?
-- Does the answer sound rehearsed enough to be calm, but not robotic?
+GOOD TONE:
+"You handled the deadline well"
+"Add what the client said or revenue impact"
+"Mention what you learned about Stripe"
 
-If the answer is already strong:
-- Still point out ONE thing that could be sharper or clearer.
-- Do NOT add a rewritten example unless the answer is genuinely weak.
+BAD TONE (never use):
+"The candidate demonstrated resourcefulness"
+"It would be beneficial to incorporate metrics"
 
-Do not exceed 6 total bullet points across the entire response.`;
+Focus on STAR gaps:
+Situation — context  
+Task — responsibility  
+Action — specific steps (most common gap)  
+Result — outcome, numbers, learning  
+
+If you use: "the candidate", "demonstrated", "showcased", or "leveraged", you FAILED.
+Write like you're texting.`;
 
     // Call Gemini API
     const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash-lite" });
@@ -137,8 +130,8 @@ Do not exceed 6 total bullet points across the entire response.`;
     // Parse the response - Gemini might wrap JSON in markdown code fences
     let feedbackData: {
       whatWorked: string[];
-      whatHurt: string[];
-      oneFix: string;
+      whatToImprove: string[];
+      reframedExample?: string;
     };
     
     try {
@@ -162,8 +155,8 @@ Do not exceed 6 total bullet points across the entire response.`;
         throw new Error("Invalid response structure: whatWorked must be an array");
       }
       
-      if (!feedbackData.whatHurt || !Array.isArray(feedbackData.whatHurt)) {
-        throw new Error("Invalid response structure: whatHurt must be an array");
+      if (!feedbackData.whatToImprove || !Array.isArray(feedbackData.whatToImprove)) {
+        throw new Error("Invalid response structure: whatToImprove must be an array");
       }
       
       // Validate array elements are strings
@@ -171,17 +164,20 @@ Do not exceed 6 total bullet points across the entire response.`;
         throw new Error("whatWorked array must contain only strings");
       }
       
-      if (!feedbackData.whatHurt.every((item) => typeof item === "string")) {
-        throw new Error("whatHurt array must contain only strings");
+      if (!feedbackData.whatToImprove.every((item) => typeof item === "string")) {
+        throw new Error("whatToImprove array must contain only strings");
       }
       
-      // Validate oneFix is a string
-      if (!feedbackData.oneFix || typeof feedbackData.oneFix !== "string") {
-        throw new Error("oneFix must be a non-empty string");
+      // Validate reframedExample is string or undefined
+      if (
+        feedbackData.reframedExample !== undefined &&
+        typeof feedbackData.reframedExample !== "string"
+      ) {
+        throw new Error("reframedExample must be a string if provided");
       }
       
       // Ensure we have at least some feedback
-      if (feedbackData.whatWorked.length === 0 && feedbackData.whatHurt.length === 0) {
+      if (feedbackData.whatWorked.length === 0 && feedbackData.whatToImprove.length === 0) {
         throw new Error("Response must contain at least one feedback point");
       }
     } catch (parseError) {

@@ -17,8 +17,8 @@ interface Question {
   userAnswer: string;
   feedback: {
     whatWorked: string[];
-    whatHurt: string[];
-    oneFix: string;
+    whatToImprove: string[];
+    reframedExample?: string;
   } | null;
   answeredAt?: number;
 }
