@@ -455,16 +455,16 @@ export default function InterviewSession() {
                   </ul>
                 </div>
 
-                {/* What Hurt */}
+                {/* What to Improve */}
                 <div className="rounded-xl bg-[#0a0a0a] p-6">
                   <div className="mb-4 flex items-center gap-2">
-                    <span className="text-2xl">⚠️</span>
+                    <span className="text-2xl">💡</span>
                     <h4 className="text-lg font-semibold text-[#f5f5f7]">
-                      What Hurt
+                      What to Improve
                     </h4>
                   </div>
                   <ul className="space-y-2">
-                    {currentQuestion.feedback.whatHurt.map((point, index) => (
+                    {currentQuestion.feedback.whatToImprove.map((point, index) => (
                       <li
                         key={index}
                         className="flex gap-3 text-base leading-relaxed text-[#f5f5f7]"
@@ -476,18 +476,20 @@ export default function InterviewSession() {
                   </ul>
                 </div>
 
-                {/* One Fix */}
-                <div className="rounded-xl border border-[#0071e3] bg-[#0a0a0a] p-6">
-                  <div className="mb-4 flex items-center gap-2">
-                    <span className="text-2xl">🎯</span>
-                    <h4 className="text-lg font-semibold text-[#0071e3]">
-                      One Fix
-                    </h4>
+                {/* Reframed Example (if provided) */}
+                {currentQuestion.feedback.reframedExample && (
+                  <div className="rounded-xl border border-[#0071e3] bg-[#0a0a0a] p-6">
+                    <div className="mb-4 flex items-center gap-2">
+                      <span className="text-2xl">📝</span>
+                      <h4 className="text-lg font-semibold text-[#0071e3]">
+                        Stronger Version
+                      </h4>
+                    </div>
+                    <p className="text-base leading-relaxed text-[#f5f5f7]">
+                      {currentQuestion.feedback.reframedExample}
+                    </p>
                   </div>
-                  <p className="text-base leading-relaxed text-[#f5f5f7]">
-                    {currentQuestion.feedback.oneFix}
-                  </p>
-                </div>
+                )}
               </div>
             ) : (
               /* Loading feedback placeholder */
