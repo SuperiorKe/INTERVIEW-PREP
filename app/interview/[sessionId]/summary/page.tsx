@@ -149,15 +149,9 @@ export default function InterviewSummary() {
       <main className="relative z-10 w-full max-w-4xl px-6 py-12 sm:px-8">
         {/* Celebration Header */}
         <div className="mb-12 text-center">
-          <h1 className="mb-4 text-5xl font-semibold text-[#f5f5f7] sm:text-6xl">
-            🎉 Interview Complete!
+          <h1 className="mb-4 text-4xl font-semibold text-[#f5f5f7] sm:text-5xl">
+            You just completed {session.questions.length} behavioral interview questions! 🎉
           </h1>
-          <p className="text-xl text-[#86868b] sm:text-2xl">
-            You answered {session.questions.length} behavioral questions.
-          </p>
-          <p className="mt-2 text-lg text-[#86868b]">
-            Here&apos;s your feedback summary:
-          </p>
         </div>
 
         {/* Questions Summary */}
@@ -239,40 +233,55 @@ export default function InterviewSummary() {
             <p>Tech Stack: {session.background.techStack.join(", ")}</p>
           </div>
         )}
-        {/* Feedback Section */}
+        {/* CTA Section */}
         <div className="mt-12 rounded-2xl border-2 border-[#0071e3] bg-gradient-to-r from-[#1d1d1f] to-[#0a0a0a] p-8 shadow-2xl">
-          <h3 className="mb-2 text-2xl font-bold text-[#f5f5f7]">
-            🙏 Quick favor?
-          </h3>
-          <p className="mb-6 text-[#86868b]">
-            I&apos;m building this in public and your feedback would mean everything. It takes 30 seconds:
-          </p>
-          
-          <div className="flex flex-col gap-3 sm:flex-row">
+          {/* Help us improve */}
+          <div className="mb-8">
+            <h3 className="mb-2 text-xl font-bold text-[#f5f5f7]">
+              Help us improve:
+            </h3>
+            <p className="mb-4 text-[#86868b]">
+              Your feedback will directly shape what we build next. Takes 2 minutes.
+            </p>
             <a 
               href="https://forms.gle/Xfze3uiuJYDyoysLA" 
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center justify-center rounded-xl bg-[#0071e3] px-6 py-3 font-semibold text-white transition-colors hover:bg-[#0077ed]"
             >
-              📝 Give Feedback (30 sec)
+              Take 2-Minute Survey
             </a>
-            
+          </div>
+
+          {/* Want more practice */}
+          <div className="mb-8">
+            <h3 className="mb-2 text-xl font-bold text-[#f5f5f7]">
+              Want more practice?
+            </h3>
+            <p className="text-[#86868b]">
+              We&apos;re testing pricing options. If you&apos;d pay for unlimited practice, let us know in the survey above.
+            </p>
+          </div>
+
+          {/* Share with a friend */}
+          <div>
+            <h3 className="mb-2 text-xl font-bold text-[#f5f5f7]">
+              Share with a friend:
+            </h3>
+            <p className="mb-4 text-[#86868b]">
+              Know another self-taught dev preparing for interviews?
+            </p>
             <button 
               onClick={() => {
-                const text = encodeURIComponent("Just tried this AI interview coach for self-taught devs. It actually gave me specific feedback (not generic fluff). Worth checking out:");
+                const text = encodeURIComponent("Just practiced behavioral interview questions with this AI coach built for self-taught devs. Give it a try:");
                 const url = encodeURIComponent("https://interview-prep-self-nu.vercel.app/");
                 window.open(`https://twitter.com/intent/tweet?text=${text}&url=${url}`, '_blank');
               }}
               className="inline-flex items-center justify-center rounded-xl border border-[#424245] bg-transparent px-6 py-3 font-semibold text-[#f5f5f7] transition-colors hover:bg-[#1d1d1f]"
             >
-              🐦 Share on X
+              Share on Twitter/X
             </button>
           </div>
-          
-          <p className="mt-6 text-sm text-[#86868b]">
-            Built by a self-taught developer who bombed too many behavioral interviews. Making sure you don&apos;t. 💪
-          </p>
         </div>
       </main>
     </div>
