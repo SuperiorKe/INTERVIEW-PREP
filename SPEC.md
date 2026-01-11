@@ -87,7 +87,7 @@ json{
   "questions": [
     {
       "id": 1,
-      "text": "Tell me about a time you had to learn a new technology under a tight deadline in one of your freelance projects. How did you approach it?"
+      "text": "When did you pick up a new tech quickly for a project—paid or personal? What did you do?"
     },
     {
       "id": 2,
@@ -127,7 +127,7 @@ Return ONLY a JSON array of 3 questions, no other text:
 POST /api/analyze-answer
 Request:
 json{
-  "question": "Tell me about a time you had to learn a new technology under a tight deadline...",
+  "question": "When did you pick up a new tech quickly for a project—paid or personal?",
   "answer": "In my last freelance project, I had to learn Stripe integration in 3 days. I read the docs, watched tutorials, and built a test app first. Then I implemented it in the client's app and it worked.",
   "background": {
     "experienceYears": "2-3 years",
