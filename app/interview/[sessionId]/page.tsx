@@ -157,36 +157,42 @@ export default function InterviewSession() {
       setError(null);
 
       const currentQuestion = session.questions[session.currentQuestionIndex];
+      const answerTooShort = currentAnswer.trim().length < 40;
 
-      // Call Gemini API to analyze the answer
-      const response = await fetch("/api/analyze-answer", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          question: currentQuestion.text,
-          answer: currentAnswer,
-          background: {
-            experienceYears: session.background.experienceYears,
-            techStack: session.background.techStack,
+      let feedback = null;
+
+      // Only call AI if answer is long enough
+      if (!answerTooShort) {
+        const response = await fetch("/api/analyze-answer", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
           },
-        }),
-      });
+          body: JSON.stringify({
+            question: currentQuestion.text,
+            answer: currentAnswer,
+            background: {
+              experienceYears: session.background.experienceYears,
+              techStack: session.background.techStack,
+            },
+          }),
+        });
 
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || "Failed to analyze answer");
+        if (!response.ok) {
+          const errorData = await response.json();
+          throw new Error(errorData.error || "Failed to analyze answer");
+        }
+
+        const data = await response.json();
+        feedback = data.feedback;
       }
 
-      const data = await response.json();
-
-      // Update question with user's answer and AI feedback
+      // Update question with user's answer and AI feedback (or null if too short)
       const updatedQuestions = [...session.questions];
       updatedQuestions[session.currentQuestionIndex] = {
         ...currentQuestion,
         userAnswer: currentAnswer,
-        feedback: data.feedback,
+        feedback: feedback,
         answeredAt: Date.now(),
       };
 
@@ -497,6 +503,13 @@ export default function InterviewSession() {
                     </p>
                   </div>
                 )}
+              </div>
+            ) : currentQuestion.userAnswer && currentQuestion.userAnswer.length < 40 ? (
+              /* Answer too short - neutral message */
+              <div className="mb-8 rounded-xl bg-[#0a0a0a] p-6">
+                <p className="text-base leading-relaxed text-[#86868b]">
+                  Write a bit more so I can give you meaningful feedback. Even a rough answer is fine.
+                </p>
               </div>
             ) : (
               /* Loading feedback placeholder */
