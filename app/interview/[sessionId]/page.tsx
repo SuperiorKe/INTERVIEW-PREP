@@ -332,6 +332,13 @@ export default function InterviewSession() {
         {!showFeedback ? (
           /* Question and Answer Form */
           <div className="rounded-2xl border border-[#424245] bg-[#1d1d1f] p-8 sm:p-10">
+            {/* Anxiety normalization - first question only */}
+            {questionNumber === 1 && (
+              <p className="mb-6 text-base text-[#86868b]">
+                Most people freeze on the first question — that's normal. Just write what comes to mind.
+              </p>
+            )}
+
             {/* Question text */}
             <div className="mb-8">
               <h2 className="text-2xl font-semibold leading-relaxed text-[#f5f5f7] sm:text-3xl sm:leading-relaxed">
