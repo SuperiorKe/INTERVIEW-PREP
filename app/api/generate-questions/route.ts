@@ -65,26 +65,29 @@ export async function POST(request: NextRequest) {
       ? techStack.join(", ")
       : techStack;
 
-    // Build the prompt template following SPEC.md exactly
-    const prompt = `You are an experienced technical interviewer conducting a behavioral interview for a self-taught developer.
+    // Build the prompt template - conversational tone
+    const prompt = `You are helping a self-taught developer practice for interviews. Ask like a friendly hiring manager, not a formal interviewer.
 
-Candidate background:
+Their background:
 - Experience: ${experienceYears}
 - Tech stack: ${techStackString}
 - Target role: ${targetRole}
-- Interview concern: ${biggestFear}
+- Worried about: ${biggestFear}
 
-Generate exactly 3 behavioral interview questions that:
-1. Are specific to their self-taught background and tech stack
-2. Address common concerns for developers at their experience level
-3. Can be answered using the STAR method (Situation, Task, Action, Result)
-4. Are realistic questions they'd face at companies hiring for ${targetRole}
+Generate exactly 3 questions that:
+1. Sound conversational, not like a test
+2. Treat freelance, personal projects, and informal work as valid experience
+3. Are short (under 25 words each)
+4. Can be answered with a real story (STAR format works)
 
-Return ONLY a JSON array of 3 questions, no other text:
+GOOD tone: "When did you pick up a new tech quickly for a project—paid or personal?"
+BAD tone: "Tell me about a time you had to learn a new technology under a tight deadline."
+
+Return ONLY a JSON array of 3 questions:
 [
-  "Question 1 text here",
-  "Question 2 text here",
-  "Question 3 text here"
+  "Question 1",
+  "Question 2",
+  "Question 3"
 ]`;
 
     // Call Gemini API
