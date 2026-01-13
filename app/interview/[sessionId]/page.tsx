@@ -341,7 +341,7 @@ export default function InterviewSession() {
             {/* Anxiety normalization - first question only */}
             {questionNumber === 1 && (
               <p className="mb-6 text-base text-[#86868b]">
-                Most people freeze on the first question — that's normal. Just write what comes to mind.
+                Most people freeze on the first question. That&apos;s normal. Just write what comes to mind.
               </p>
             )}
 
