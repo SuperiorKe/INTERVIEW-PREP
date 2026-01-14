@@ -2,6 +2,7 @@
 
 import { useState, useEffect, ChangeEvent, FormEvent } from "react";
 import { useParams, useRouter } from "next/navigation";
+import { usePostHog } from "posthog-js/react";
 
 // Type definitions matching SPEC.md
 interface Background {
@@ -35,6 +36,7 @@ interface InterviewSession {
 export default function InterviewSession() {
   const params = useParams();
   const router = useRouter();
+  const posthog = usePostHog();
   const sessionId = params.sessionId as string;
 
   // State management
@@ -78,6 +80,14 @@ export default function InterviewSession() {
               setShowFeedback(true);
             }
           }
+          
+          // Track question viewed
+          posthog?.capture("question_viewed", {
+            session_id: sessionId,
+            question_number: parsedSession.currentQuestionIndex + 1,
+            question_text: currentQuestion?.text || "",
+          });
+          
           setIsLoadingQuestions(false);
         }
       } catch (err) {
@@ -88,7 +98,8 @@ export default function InterviewSession() {
     }
 
     loadSession();
-  }, [sessionId]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sessionId, posthog]);
 
   // Generate questions using Gemini API
   async function generateQuestions(sessionData: InterviewSession) {
@@ -134,6 +145,14 @@ export default function InterviewSession() {
       localStorage.setItem(sessionKey, JSON.stringify(updatedSession));
 
       setSession(updatedSession);
+      
+      // Track first question viewed
+      posthog?.capture("question_viewed", {
+        session_id: sessionId,
+        question_number: 1,
+        question_text: formattedQuestions[0]?.text || "",
+      });
+      
       setIsLoadingQuestions(false);
     } catch (err) {
       console.error("Error generating questions:", err);
@@ -158,6 +177,13 @@ export default function InterviewSession() {
 
       const currentQuestion = session.questions[session.currentQuestionIndex];
       const answerTooShort = currentAnswer.trim().length < 40;
+
+      // Track answer submitted
+      posthog?.capture("answer_submitted", {
+        session_id: sessionId,
+        question_number: session.currentQuestionIndex + 1,
+        answer_length: currentAnswer.length,
+      });
 
       let feedback = null;
 
@@ -208,6 +234,15 @@ export default function InterviewSession() {
 
       setSession(updatedSession);
       setIsSubmitting(false);
+      
+      // Track feedback viewed (if feedback was generated)
+      if (feedback) {
+        posthog?.capture("feedback_viewed", {
+          session_id: sessionId,
+          question_number: session.currentQuestionIndex + 1,
+        });
+      }
+      
       setShowFeedback(true);
     } catch (err) {
       console.error("Error submitting answer:", err);
@@ -249,10 +284,23 @@ export default function InterviewSession() {
       setCurrentAnswer(updatedSession.questions[nextIndex].userAnswer);
       setShowFeedback(true);
     }
+    
+    // Track next question viewed
+    posthog?.capture("question_viewed", {
+      session_id: sessionId,
+      question_number: nextIndex + 1,
+      question_text: updatedSession.questions[nextIndex]?.text || "",
+    });
   }
 
   // Navigate to summary
   function handleViewSummary() {
+    // Track interview completion
+    posthog?.capture("interview_completed", {
+      session_id: sessionId,
+      total_questions: session?.questions.length || 3,
+    });
+    
     router.push(`/interview/${sessionId}/summary`);
   }
 

@@ -2,9 +2,11 @@
 
 import { useState, FormEvent, ChangeEvent } from "react";
 import { useRouter } from "next/navigation";
+import { usePostHog } from "posthog-js/react";
 
 export default function NewInterview() {
   const router = useRouter();
+  const posthog = usePostHog();
   
   // Form state
   const [experienceYears, setExperienceYears] = useState("");
@@ -41,6 +43,14 @@ export default function NewInterview() {
         .split(",")
         .map((tech) => tech.trim())
         .filter((tech) => tech !== "");
+
+      // Track background form submission
+      posthog?.capture("background_form_submitted", {
+        session_id: sessionId,
+        experience_years: experienceYears,
+        tech_stack_count: techStackArray.length,
+        target_role: targetRole,
+      });
 
       // Build session data structure matching SPEC.md
       const sessionData = {
