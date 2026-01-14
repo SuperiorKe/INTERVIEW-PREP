@@ -10,6 +10,28 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [0.3.0] - 2026-01-15
+
+### Added
+- **PostHog Analytics Integration**: Full funnel tracking for user journey analysis
+  - `background_form_submitted`: Tracks when users complete the background form with experience level, tech stack count, and target role
+  - `question_viewed`: Tracks when each interview question is displayed (includes question number and text)
+  - `answer_submitted`: Tracks when users submit answers (includes answer length and question number)
+  - `feedback_viewed`: Tracks when AI-generated feedback is displayed
+  - `interview_completed`: Tracks successful completion of all 3 questions
+  - `interview_start_clicked`: Tracks clicks on the landing page CTA (previously added)
+  - Automatic pageview and page leave tracking
+  - Web vitals performance monitoring
+
+### Technical
+- Integrated PostHog SDK with custom provider wrapper
+- Added event tracking to background form submission flow
+- Added event tracking to interview session lifecycle (question views, answer submissions, feedback display)
+- Configured environment variables for PostHog API key and host
+- All events include session_id for funnel analysis
+
+---
+
 ## [0.2.0] - 2026-01-11
 
 ### Added
@@ -47,5 +69,6 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 | Version | Date | Summary |
 |---------|------|---------|
+| 0.3.0 | 2026-01-15 | PostHog analytics and funnel tracking |
 | 0.2.0 | 2026-01-11 | Conversational prompts, copy improvements |
 | 0.1.0 | 2026-01-10 | Initial release |
