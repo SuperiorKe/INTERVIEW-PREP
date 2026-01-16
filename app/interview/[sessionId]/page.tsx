@@ -400,6 +400,39 @@ export default function InterviewSession() {
               </h2>
             </div>
 
+            {/* Example answer structure - collapsible */}
+            <details className="mt-4 mb-6 text-sm">
+              <summary className="cursor-pointer text-[#0071e3] hover:text-[#4da3ff]">
+                💡 See example answer structure
+              </summary>
+              <div className="mt-3 p-4 bg-[#0a0a0a] rounded-lg border border-[#424245]">
+                <p className="font-semibold mb-2 text-[#f5f5f7]">Example (for reference only):</p>
+                <p className="mb-2 text-[#f5f5f7]">
+                  <span className="font-medium">Situation:</span> In my last freelance project, 
+                  the client needed a payment system integrated in 3 days before their product launch.
+                </p>
+                <p className="mb-2 text-[#f5f5f7]">
+                  <span className="font-medium">Task:</span> I needed to learn Stripe API and 
+                  implement it without breaking their existing checkout flow.
+                </p>
+                <p className="mb-2 text-[#f5f5f7]">
+                  <span className="font-medium">Action:</span> I spent the first day reading Stripe 
+                  docs and building a test implementation. Then I integrated it into their React app 
+                  using their existing state management. I added error handling for failed payments 
+                  and tested with Stripe's test cards.
+                </p>
+                <p className="mb-2 text-[#f5f5f7]">
+                  <span className="font-medium">Result:</span> The payment system went live on schedule, 
+                  processed $10K in the first week with zero failed transactions. The client referred 
+                  me to another project. I learned that combining documentation study with hands-on 
+                  experimentation helps me learn new technologies faster.
+                </p>
+                <p className="text-xs text-[#86868b] mt-3">
+                  Your answer should be 150-250 words and include all 4 STAR elements.
+                </p>
+              </div>
+            </details>
+
             {/* Answer form */}
             <form onSubmit={handleSubmitAnswer}>
               <div className="mb-6">

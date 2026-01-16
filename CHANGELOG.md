@@ -8,6 +8,14 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Added
+- **Example Answer Feature**: Collapsible STAR method example below each interview question
+  - Hidden by default to avoid interrupting the flow
+  - Shows a complete example answer with all 4 STAR elements (Situation, Task, Action, Result)
+  - Demonstrates expected length (150-250 words) and specificity
+  - Includes metrics and reflection to model strong answers
+  - Styled to match the dark theme UI
+
 ---
 
 ## [0.3.0] - 2026-01-15
