@@ -15,6 +15,17 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   - Demonstrates expected length (150-250 words) and specificity
   - Includes metrics and reflection to model strong answers
   - Styled to match the dark theme UI
+- **Benchmarking Analysis**: Comprehensive level comparison and calibration feedback
+  - Compares answers against junior (1-2yr), mid-level (3-5yr), and senior (5+yr) candidates
+  - Shows what successful candidates at target level include (3 specific, actionable items)
+  - Highlights red flags interviewers notice (2-3 concrete issues)
+  - Level assessment with demonstrated vs target level and specific gap analysis
+  - FAANG interviewer perspective with direct, calibrating feedback for self-taught developers
+  - Integrated into existing feedback display with conditional rendering
+
+### Changed
+- **Feedback Prompt**: Enhanced from supportive coach to senior FAANG interviewer perspective
+- **API Response Structure**: Added optional `benchmark` field with comparison, successful candidate elements, red flags, and level assessment
 
 ---
 

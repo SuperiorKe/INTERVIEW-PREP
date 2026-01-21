@@ -17,7 +17,8 @@ const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || "");
  *   answer: string,
  *   background: {
  *     experienceYears: string,
- *     techStack: string[]
+ *     techStack: string[],
+ *     targetRole?: string
  *   }
  * }
  * 
@@ -26,7 +27,17 @@ const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || "");
  *   feedback: {
  *     whatWorked: string[],
  *     whatToImprove: string[],
- *     reframedExample?: string
+ *     reframedExample?: string,
+ *     benchmark?: {
+ *       comparison: string,
+ *       whatSuccessfulCandidatesInclude: string[],
+ *       redFlags: string[],
+ *       levelAssessment: {
+ *         demonstratedLevel: string,
+ *         targetLevel: string,
+ *         gap: string
+ *       }
+ *     }
  *   }
  * }
  */
@@ -52,7 +63,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const { experienceYears, techStack } = background;
+    const { experienceYears, techStack, targetRole } = background;
 
     if (!experienceYears || !techStack) {
       return NextResponse.json(
@@ -75,8 +86,9 @@ export async function POST(request: NextRequest) {
       ? techStack.join(", ")
       : techStack;
 
-    // Build the prompt template - supportive coach style
-    const prompt = `You are a supportive coach giving quick feedback. Be encouraging but specific.
+    // Build the prompt template - FAANG interviewer with benchmarking
+    const targetRoleText = targetRole ? `- Target role: ${targetRole}` : "";
+    const prompt = `You are a senior technical interviewer at a FAANG company with 10+ years of experience.
 
 Question: ${question}
 Answer: ${answer}
@@ -84,26 +96,48 @@ Answer: ${answer}
 Background:
 - Experience: ${experienceYears}
 - Tech stack: ${techStackString}
+${targetRoleText}
 
-RULES:
-- First bullet of whatWorked MUST validate them: "Solid start", "Good instinct", "Nice setup", etc.
-- Max 4 bullets for whatWorked
-- Max 4 bullets for whatToImprove
-- Each bullet: 8–12 words max
-- Skip reframedExample unless the answer is genuinely weak
+Provide comprehensive feedback AND benchmarking analysis.
 
-Return JSON only:
+Return JSON with this EXACT structure:
 {
-  "whatWorked": ["validation + strength", "point 2", "point 3", "point 4"],
-  "whatToImprove": ["suggestion 1", "suggestion 2", "suggestion 3", "suggestion 4"],
-  "reframedExample": "only if needed"
+  "whatWorked": ["point 1", "point 2"],
+  "whatToImprove": ["suggestion 1", "suggestion 2"],
+  "reframedExample": "optional improved version",
+  "benchmark": {
+    "comparison": "How this compares to junior (1-2yr) vs mid-level (3-5yr) vs senior (5+yr) candidates. Be specific about what distinguishes each level.",
+    "whatSuccessfulCandidatesInclude": [
+      "Specific element 1 that strong candidates at target level include",
+      "Specific element 2",
+      "Specific element 3"
+    ],
+    "redFlags": [
+      "Red flag 1 you notice (e.g., lack of metrics, too technical, no business impact)",
+      "Red flag 2"
+    ],
+    "levelAssessment": {
+      "demonstratedLevel": "Junior/Mid-level/Senior based on this answer",
+      "targetLevel": "${experienceYears}",
+      "gap": "Specific actions to reach target level"
+    }
+  }
 }
 
-GOOD: "Solid start—you set up the situation clearly."
-GOOD: "Add what happened after, like metrics or feedback."
-BAD: "The candidate demonstrated strong communication skills."
+RULES FOR FEEDBACK:
+- First whatWorked bullet MUST validate: "Solid start" or similar
+- Max 4 bullets for whatWorked
+- Max 4 bullets for whatToImprove  
+- Each bullet: 8-12 words max
+- reframedExample only if answer needs significant work
 
-Write like a friend coaching you before an interview.`;
+RULES FOR BENCHMARKING:
+- comparison: 2-3 sentences explaining level differences
+- whatSuccessfulCandidatesInclude: 3 specific, actionable items
+- redFlags: 2-3 concrete issues interviewers notice
+- Be direct and calibrating - self-taught devs need this
+
+Return ONLY valid JSON, no markdown, no code blocks.`;
 
     // Call Gemini API
     const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash-lite" });
@@ -119,6 +153,16 @@ Write like a friend coaching you before an interview.`;
       whatWorked: string[];
       whatToImprove: string[];
       reframedExample?: string;
+      benchmark?: {
+        comparison: string;
+        whatSuccessfulCandidatesInclude: string[];
+        redFlags: string[];
+        levelAssessment: {
+          demonstratedLevel: string;
+          targetLevel: string;
+          gap: string;
+        };
+      };
     };
     
     try {
@@ -161,6 +205,39 @@ Write like a friend coaching you before an interview.`;
         typeof feedbackData.reframedExample !== "string"
       ) {
         throw new Error("reframedExample must be a string if provided");
+      }
+      
+      // Validate benchmark if present
+      if (feedbackData.benchmark !== undefined) {
+        if (typeof feedbackData.benchmark !== "object" || feedbackData.benchmark === null) {
+          throw new Error("benchmark must be an object if provided");
+        }
+        
+        const { comparison, whatSuccessfulCandidatesInclude, redFlags, levelAssessment } = feedbackData.benchmark;
+        
+        if (typeof comparison !== "string") {
+          throw new Error("benchmark.comparison must be a string");
+        }
+        
+        if (!Array.isArray(whatSuccessfulCandidatesInclude) || 
+            !whatSuccessfulCandidatesInclude.every((item) => typeof item === "string")) {
+          throw new Error("benchmark.whatSuccessfulCandidatesInclude must be an array of strings");
+        }
+        
+        if (!Array.isArray(redFlags) || 
+            !redFlags.every((item) => typeof item === "string")) {
+          throw new Error("benchmark.redFlags must be an array of strings");
+        }
+        
+        if (!levelAssessment || typeof levelAssessment !== "object") {
+          throw new Error("benchmark.levelAssessment must be an object");
+        }
+        
+        if (typeof levelAssessment.demonstratedLevel !== "string" ||
+            typeof levelAssessment.targetLevel !== "string" ||
+            typeof levelAssessment.gap !== "string") {
+          throw new Error("levelAssessment fields must be strings");
+        }
       }
       
       // Ensure we have at least some feedback

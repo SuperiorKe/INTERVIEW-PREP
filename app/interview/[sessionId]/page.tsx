@@ -20,6 +20,16 @@ interface Question {
     whatWorked: string[];
     whatToImprove: string[];
     reframedExample?: string;
+    benchmark?: {
+      comparison: string;
+      whatSuccessfulCandidatesInclude: string[];
+      redFlags: string[];
+      levelAssessment: {
+        demonstratedLevel: string;
+        targetLevel: string;
+        gap: string;
+      };
+    };
   } | null;
   answeredAt?: number;
 }
@@ -200,6 +210,7 @@ export default function InterviewSession() {
             background: {
               experienceYears: session.background.experienceYears,
               techStack: session.background.techStack,
+              targetRole: session.background.targetRole,
             },
           }),
         });
@@ -582,6 +593,66 @@ export default function InterviewSession() {
                     <p className="text-base leading-relaxed text-[#f5f5f7]">
                       {currentQuestion.feedback.reframedExample}
                     </p>
+                  </div>
+                )}
+
+                {/* Benchmarking Section */}
+                {currentQuestion.feedback.benchmark && (
+                  <div className="mt-6 space-y-4">
+                    <div className="border-t border-[#424245] pt-6">
+                      <h3 className="text-lg font-semibold text-[#0071e3] mb-3">
+                        📊 How You Compare
+                      </h3>
+                      
+                      {/* Comparison */}
+                      <div className="bg-[#0a0a0a] rounded-lg p-4 mb-4 border border-[#424245]">
+                        <p className="text-sm text-[#f5f5f7] leading-relaxed">
+                          {currentQuestion.feedback.benchmark.comparison}
+                        </p>
+                      </div>
+
+                      {/* What Successful Candidates Include */}
+                      <div className="mb-4">
+                        <h4 className="text-sm font-semibold text-[#34c759] mb-2">
+                          ✅ What successful candidates at your target level include:
+                        </h4>
+                        <ul className="space-y-2">
+                          {currentQuestion.feedback.benchmark.whatSuccessfulCandidatesInclude.map((item, i) => (
+                            <li key={i} className="text-sm text-[#f5f5f7] pl-4">
+                              • {item}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+
+                      {/* Red Flags */}
+                      {currentQuestion.feedback.benchmark.redFlags && currentQuestion.feedback.benchmark.redFlags.length > 0 && (
+                        <div className="mb-4">
+                          <h4 className="text-sm font-semibold text-[#ff3b30] mb-2">
+                            🚩 Common red flags interviewers notice:
+                          </h4>
+                          <ul className="space-y-2">
+                            {currentQuestion.feedback.benchmark.redFlags.map((flag, i) => (
+                              <li key={i} className="text-sm text-[#f5f5f7] pl-4">
+                                • {flag}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+
+                      {/* Level Assessment */}
+                      <div className="bg-gradient-to-r from-[#0071e3]/20 to-[#5856d6]/20 rounded-lg p-4 border border-[#424245]">
+                        <h4 className="text-sm font-semibold text-[#5856d6] mb-2">
+                          🎯 Level Assessment
+                        </h4>
+                        <div className="space-y-1 text-sm text-[#f5f5f7]">
+                          <p><span className="text-[#86868b]">Your answer demonstrates:</span> {currentQuestion.feedback.benchmark.levelAssessment.demonstratedLevel}</p>
+                          <p><span className="text-[#86868b]">Target level:</span> {currentQuestion.feedback.benchmark.levelAssessment.targetLevel}</p>
+                          <p className="pt-2 text-[#ffd60a]">{currentQuestion.feedback.benchmark.levelAssessment.gap}</p>
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 )}
               </div>
