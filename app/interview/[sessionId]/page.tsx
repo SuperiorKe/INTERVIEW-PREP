@@ -404,6 +404,40 @@ export default function InterviewSession() {
               </p>
             )}
 
+            {/* Intent section - clear expectations upfront */}
+            <div className="mb-6 rounded-xl border border-[#424245] bg-[#0a0a0a] p-4">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="flex items-start gap-2">
+                  <span className="text-lg">📍</span>
+                  <div>
+                    <p className="text-xs font-medium text-[#86868b]">Target</p>
+                    <p className="text-sm text-[#f5f5f7]">Mid-level roles (3-5 years)</p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-2">
+                  <span className="text-lg">📏</span>
+                  <div>
+                    <p className="text-xs font-medium text-[#86868b]">Length</p>
+                    <p className="text-sm text-[#f5f5f7]">150-250 words</p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-2">
+                  <span className="text-lg">🎯</span>
+                  <div>
+                    <p className="text-xs font-medium text-[#86868b]">Goal</p>
+                    <p className="text-sm text-[#f5f5f7]">Specific situation + your action + measurable result</p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-2">
+                  <span className="text-lg">⏱️</span>
+                  <div>
+                    <p className="text-xs font-medium text-[#86868b]">Time</p>
+                    <p className="text-sm text-[#f5f5f7]">3-5 minutes</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
             {/* Question text */}
             <div className="mb-8">
               <h2 className="text-2xl font-semibold leading-relaxed text-[#f5f5f7] sm:text-3xl sm:leading-relaxed">
@@ -417,30 +451,35 @@ export default function InterviewSession() {
                 💡 See example answer structure
               </summary>
               <div className="mt-3 p-4 bg-[#0a0a0a] rounded-lg border border-[#424245]">
-                <p className="font-semibold mb-2 text-[#f5f5f7]">Example (for reference only):</p>
-                <p className="mb-2 text-[#f5f5f7]">
-                  <span className="font-medium">Situation:</span> In my last freelance project, 
-                  the client needed a payment system integrated in 3 days before their product launch.
+                <p className="mb-3 text-xs italic text-[#86868b]">
+                  This shows structure only. Your real experience is always better.
                 </p>
-                <p className="mb-2 text-[#f5f5f7]">
-                  <span className="font-medium">Task:</span> I needed to learn Stripe API and 
-                  implement it without breaking their existing checkout flow.
-                </p>
-                <p className="mb-2 text-[#f5f5f7]">
-                  <span className="font-medium">Action:</span> I spent the first day reading Stripe 
-                  docs and building a test implementation. Then I integrated it into their React app 
-                  using their existing state management. I added error handling for failed payments 
-                  and tested with Stripe's test cards.
-                </p>
-                <p className="mb-2 text-[#f5f5f7]">
-                  <span className="font-medium">Result:</span> The payment system went live on schedule, 
-                  processed $10K in the first week with zero failed transactions. The client referred 
-                  me to another project. I learned that combining documentation study with hands-on 
-                  experimentation helps me learn new technologies faster.
-                </p>
-                <p className="text-xs text-[#86868b] mt-3">
-                  Your answer should be 150-250 words and include all 4 STAR elements.
-                </p>
+                <div className="space-y-3">
+                  <div>
+                    <p className="font-semibold text-[#f5f5f7] mb-1">Situation</p>
+                    <p className="text-sm text-[#86868b]">
+                      1–2 sentences of context. Where were you? What was happening?
+                    </p>
+                  </div>
+                  <div>
+                    <p className="font-semibold text-[#f5f5f7] mb-1">Task</p>
+                    <p className="text-sm text-[#86868b]">
+                      What responsibility or problem were you personally accountable for?
+                    </p>
+                  </div>
+                  <div>
+                    <p className="font-semibold text-[#f5f5f7] mb-1">Action</p>
+                    <p className="text-sm text-[#86868b]">
+                      What you decided to do. Be specific. Focus on your choices.
+                    </p>
+                  </div>
+                  <div>
+                    <p className="font-semibold text-[#f5f5f7] mb-1">Result</p>
+                    <p className="text-sm text-[#86868b]">
+                      What changed? Outcomes, numbers, or lessons learned.
+                    </p>
+                  </div>
+                </div>
               </div>
             </details>
 

@@ -9,12 +9,17 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ## [Unreleased]
 
 ### Added
-- **Example Answer Feature**: Collapsible STAR method example below each interview question
-  - Hidden by default to avoid interrupting the flow
-  - Shows a complete example answer with all 4 STAR elements (Situation, Task, Action, Result)
-  - Demonstrates expected length (150-250 words) and specificity
-  - Includes metrics and reflection to model strong answers
-  - Styled to match the dark theme UI
+- **Clearer Intent Upfront**: Intent section above each question showing expectations
+  - Target: Mid-level roles (3-5 years)
+  - Length: 150-250 words
+  - Goal: Specific situation + your action + measurable result
+  - Time: 3-5 minutes
+  - Helps users understand expectations before reading the question
+- **STAR Skeleton Structure**: Replaced full narrative example with structure-only guidance
+  - Shows STAR framework (Situation, Task, Action, Result) with prompts
+  - Removes content anchoring from specific examples
+  - Includes note: "This shows structure only. Your real experience is always better."
+  - Focuses users on structure rather than copying a specific story
 - **Benchmarking Analysis**: Comprehensive level comparison and calibration feedback
   - Compares answers against junior (1-2yr), mid-level (3-5yr), and senior (5+yr) candidates
   - Shows what successful candidates at target level include (3 specific, actionable items)
