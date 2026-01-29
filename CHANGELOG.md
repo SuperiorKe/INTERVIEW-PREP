@@ -9,6 +9,13 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ## [Unreleased]
 
 ### Added
+- **Session Summary Export**: Users can save their interview results after completing a session
+  - "Copy to Clipboard" button copies full summary (questions, answers, feedback) as formatted text
+  - "Download Summary" button downloads a `.txt` file with the complete session
+  - Includes header with date, target role, experience level, and tech stack
+  - Full feedback included (what worked, what to improve, stronger version if provided)
+  - PostHog tracking for `summary_exported` event with `export_type` (clipboard/download)
+  - Addresses user feedback: "It would be GREAT if all of that got sent to me/the user somehow"
 - **Clearer Intent Upfront**: Intent section above each question showing expectations
   - Target: Mid-level roles (3-5 years)
   - Length: 150-250 words
