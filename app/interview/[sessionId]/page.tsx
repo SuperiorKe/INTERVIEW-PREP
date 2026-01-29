@@ -166,11 +166,21 @@ export default function InterviewSession() {
       setIsLoadingQuestions(false);
     } catch (err) {
       console.error("Error generating questions:", err);
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Failed to generate questions. Please try again."
-      );
+      
+      // Provide helpful error message with recovery guidance
+      const errorMessage = err instanceof Error ? err.message : "";
+      
+      if (errorMessage.includes("timed out") || 
+          errorMessage.includes("timeout") || 
+          errorMessage.includes("Network") ||
+          errorMessage.includes("network")) {
+        setError("Connection issue. Please refresh the page to try again.");
+      } else if (errorMessage) {
+        setError(errorMessage);
+      } else {
+        setError("Failed to generate questions. Please refresh the page to try again.");
+      }
+      
       setIsLoadingQuestions(false);
     }
   }
@@ -187,6 +197,17 @@ export default function InterviewSession() {
 
       const currentQuestion = session.questions[session.currentQuestionIndex];
       const answerTooShort = currentAnswer.trim().length < 40;
+      const sessionKey = `interview_session_${sessionId}`;
+
+      // Save progress IMMEDIATELY before making API call
+      // This ensures the answer is saved even if the API call fails
+      const progressQuestions = [...session.questions];
+      progressQuestions[session.currentQuestionIndex] = {
+        ...currentQuestion,
+        userAnswer: currentAnswer,
+      };
+      const progressSession = { ...session, questions: progressQuestions };
+      localStorage.setItem(sessionKey, JSON.stringify(progressSession));
 
       // Track answer submitted
       posthog?.capture("answer_submitted", {
@@ -233,14 +254,13 @@ export default function InterviewSession() {
         answeredAt: Date.now(),
       };
 
-      // Update session
+      // Update session with feedback (sessionKey already defined above)
       const updatedSession = {
         ...session,
         questions: updatedQuestions,
       };
 
-      // Save to localStorage
-      const sessionKey = `interview_session_${sessionId}`;
+      // Save completed answer with feedback to localStorage
       localStorage.setItem(sessionKey, JSON.stringify(updatedSession));
 
       setSession(updatedSession);
@@ -257,11 +277,22 @@ export default function InterviewSession() {
       setShowFeedback(true);
     } catch (err) {
       console.error("Error submitting answer:", err);
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Failed to submit answer. Please try again."
-      );
+      
+      // Provide helpful error message with recovery guidance
+      // Progress was already saved before the API call, so user won't lose work
+      const errorMessage = err instanceof Error ? err.message : "";
+      
+      if (errorMessage.includes("timed out") || 
+          errorMessage.includes("timeout") || 
+          errorMessage.includes("Network") ||
+          errorMessage.includes("network")) {
+        setError("Connection issue. Your answer is saved. Please try submitting again.");
+      } else if (errorMessage) {
+        setError(errorMessage);
+      } else {
+        setError("Failed to submit answer. Your answer is saved. Please try again.");
+      }
+      
       setIsSubmitting(false);
     }
   }

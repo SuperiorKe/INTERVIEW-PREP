@@ -4,6 +4,20 @@ import { NextRequest, NextResponse } from "next/server";
 // Initialize Gemini AI with API key from environment variables
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || "");
 
+// Timeout constant - 25 seconds (Vercel has 30s limit for serverless functions)
+const API_TIMEOUT_MS = 25000;
+
+/**
+ * Wraps a promise with a timeout. If the promise doesn't resolve within
+ * the specified time, it rejects with a TIMEOUT error.
+ */
+async function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+  const timeout = new Promise<never>((_, reject) => {
+    setTimeout(() => reject(new Error("TIMEOUT")), ms);
+  });
+  return Promise.race([promise, timeout]);
+}
+
 /**
  * POST /api/analyze-answer
  * 
@@ -139,11 +153,11 @@ RULES FOR BENCHMARKING:
 
 Return ONLY valid JSON, no markdown, no code blocks.`;
 
-    // Call Gemini API
+    // Call Gemini API with timeout
     const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash-lite" });
     
     console.log("Calling Gemini API to analyze answer...");
-    const result = await model.generateContent(prompt);
+    const result = await withTimeout(model.generateContent(prompt), API_TIMEOUT_MS);
     const responseText = result.response.text();
     
     console.log("Gemini raw response:", responseText);
@@ -270,6 +284,31 @@ Return ONLY valid JSON, no markdown, no code blocks.`;
     
     // Provide helpful error messages based on error type
     if (error instanceof Error) {
+      // Handle timeout error
+      if (error.message === "TIMEOUT") {
+        return NextResponse.json(
+          { 
+            error: "Request timed out. Your progress is saved. Please try again.",
+            isTimeout: true 
+          },
+          { status: 504 }
+        );
+      }
+      
+      // Handle network errors
+      if (error.message.includes("fetch") || 
+          error.message.includes("network") || 
+          error.message.includes("ECONNREFUSED") ||
+          error.message.includes("ENOTFOUND")) {
+        return NextResponse.json(
+          { 
+            error: "Network error. Your progress is saved. Please try again.",
+            isNetworkError: true 
+          },
+          { status: 503 }
+        );
+      }
+      
       // Handle specific Gemini API errors
       if (error.message.includes("API key")) {
         return NextResponse.json(
@@ -289,7 +328,7 @@ Return ONLY valid JSON, no markdown, no code blocks.`;
     // Generic error response
     return NextResponse.json(
       {
-        error: "Failed to analyze answer. Please try again.",
+        error: "Failed to analyze answer. Your progress is saved. Please try again.",
         details: process.env.NODE_ENV === "development" ? String(error) : undefined,
       },
       { status: 500 }
