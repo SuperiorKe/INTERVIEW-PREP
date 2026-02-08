@@ -1,4 +1,4 @@
-# DevInterview.ai
+AI Interview Coach
 
 AI-powered behavioral interview coach built specifically for self-taught developers.
 
