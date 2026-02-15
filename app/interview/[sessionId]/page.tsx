@@ -397,12 +397,31 @@ export default function InterviewSession() {
           <p className="mb-8 text-lg text-[#86868b]">
             {error || "Failed to load interview session."}
           </p>
-          <button
-            onClick={() => router.push("/interview/new")}
-            className="rounded-full bg-[#0071e3] px-8 py-4 text-lg font-medium text-white transition-all duration-200 hover:scale-105 hover:shadow-[0_0_40px_rgba(0,113,227,0.4)]"
-          >
-            Start New Interview
-          </button>
+          <div className="flex flex-col gap-4 sm:flex-row sm:justify-center">
+            {session && (
+              <button
+                onClick={() => {
+                  setError(null);
+                  setIsLoadingQuestions(true);
+                  // Retry question generation or just reload session state
+                  if (!session.questions || session.questions.length === 0) {
+                     generateQuestions(session);
+                  } else {
+                     window.location.reload();
+                  }
+                }}
+                className="rounded-full bg-[#0071e3] px-8 py-4 text-lg font-medium text-white transition-all duration-200 hover:scale-105 hover:shadow-[0_0_40px_rgba(0,113,227,0.4)]"
+              >
+                Try Again
+              </button>
+            )}
+            <button
+              onClick={() => router.push("/interview/new")}
+              className="rounded-full border border-[#424245] bg-transparent px-8 py-4 text-lg font-medium text-[#f5f5f7] transition-all duration-200 hover:bg-[#1d1d1f]"
+            >
+              Start New Interview
+            </button>
+          </div>
         </div>
       </div>
     );
